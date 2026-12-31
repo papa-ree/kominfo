@@ -1,0 +1,93 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('kominfo_bidangs', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->string('nama')->unique();
+            $table->unsignedSmallInteger('urutan')->default(0);
+            $table->boolean('is_active')->default(true);
+            $table->timestamps();
+        });
+
+        Schema::create('kominfo_pegawais', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->foreignUuid('bidang_id')->constrained('kominfo_bidangs')->restrictOnDelete();
+            $table->string('nama');
+            $table->text('nomor')->nullable();
+            $table->boolean('is_kepala')->default(false);
+            $table->json('peran');
+            $table->boolean('ikut_pengingat')->default(false);
+            $table->boolean('is_active')->default(true);
+            $table->timestamps();
+        });
+
+        Schema::create('kominfo_jadwals', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->string('jenis', 16);
+            $table->json('hari');
+            $table->string('mulai', 5);
+            $table->string('selesai', 5);
+            $table->boolean('is_active')->default(true);
+            $table->timestamps();
+        });
+
+        Schema::create('kominfo_liburs', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->date('tanggal')->unique();
+            $table->string('keterangan');
+            $table->string('sumber', 8);
+            $table->boolean('is_libur')->default(true);
+            $table->timestamp('disinkron_at')->nullable();
+            $table->timestamps();
+        });
+
+        Schema::create('kominfo_grups', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->string('label');
+            $table->string('jid')->unique();
+            $table->boolean('is_active')->default(true);
+            $table->timestamps();
+        });
+
+        Schema::create('kominfo_apels', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->date('tanggal')->unique();
+            $table->foreignUuid('bidang_id')->constrained('kominfo_bidangs')->restrictOnDelete();
+            $table->foreignUuid('bidang_ditunda_id')->nullable()->constrained('kominfo_bidangs')->nullOnDelete();
+            $table->string('alasan_tunda')->nullable();
+            $table->boolean('is_terkunci')->default(false);
+            $table->timestamp('dikabarkan_at')->nullable();
+            $table->timestamps();
+        });
+
+        Schema::create('kominfo_apel_petugas', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->foreignUuid('apel_id')->constrained('kominfo_apels')->cascadeOnDelete();
+            $table->string('peran', 16);
+            $table->foreignUuid('pegawai_id')->nullable()->constrained('kominfo_pegawais')->nullOnDelete();
+            $table->timestamps();
+
+            $table->unique(['apel_id', 'peran']);
+        });
+
+        Schema::create('kominfo_pengirimans', function (Blueprint $table) {
+            $table->id();
+            $table->string('kunci')->unique();
+            $table->timestamp('created_at')->nullable();
+        });
+    }
+
+    public function down(): void
+    {
+        foreach (['pengirimans', 'apel_petugas', 'apels', 'grups', 'liburs', 'jadwals', 'pegawais', 'bidangs'] as $table) {
+            Schema::dropIfExists('kominfo_'.$table);
+        }
+    }
+};

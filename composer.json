@@ -1,0 +1,42 @@
+{
+    "name": "bale/kominfo",
+    "description": "Fitur internal Dinas Kominfo: pengingat presensi dan rotasi petugas apel",
+    "keywords": [
+        "bale",
+        "laravel",
+        "kominfo"
+    ],
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Papa Ree",
+            "email": "ricky.romdhoni@gmail.com",
+            "role": "Developer"
+        }
+    ],
+    "require": {
+        "php": "^8.3",
+        "bale/core": "*",
+        "bale/nawasara": "*",
+        "bale/wara": "*",
+        "illuminate/contracts": "^11.0||^12.0||^13.0",
+        "paparee/rakaca": "*"
+    },
+    "autoload": {
+        "psr-4": {
+            "Bale\\Kominfo\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Bale\\Kominfo\\KominfoServiceProvider"
+            ]
+        }
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}
